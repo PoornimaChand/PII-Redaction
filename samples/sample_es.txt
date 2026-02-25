@@ -1,0 +1,31 @@
+Ticket de Atencion al Cliente #2024-0901
+
+Fecha: 15 de septiembre de 2024
+Agente: Pedro Martinez Lopez
+
+Datos del cliente:
+  Nombre: Maria Isabel Garcia Fernandez
+  Correo electronico: maria.garcia@ejemplo.es
+  Telefono: +34 612 345 678
+  Direccion: Calle Gran Via 28, 3o Izq, 28013 Madrid
+  Fecha de nacimiento: 18/04/1990
+  DNI: 12345678Z
+  Numero de pasaporte: AAB123456
+
+Descripcion del problema:
+Maria Isabel Garcia Fernandez llamo para reportar un cargo no autorizado de EUR 275,00
+en su tarjeta de credito con numero 4916 1234 5678 9012. La clienta proporciono los datos
+de su cuenta bancaria (Banco Santander, IBAN: ES91 2100 0418 4502 0005 1332) para
+el reembolso.
+
+El agente Pedro Martinez Lopez verifico la identidad por telefono +34 612 345 678
+y correo electronico maria.garcia@ejemplo.es. La clienta menciono que su hermano
+Juan Carlos Garcia (juancarlos.garcia@correo.es, +34 698 765 432) tambien tiene
+el mismo problema.
+
+Registro del sistema:
+  Nombre de usuario: mgarcia90
+  Contrasena: M@r1a_2024!
+  IP del ultimo acceso: 192.168.1.100
+
+Resolucion: Reembolso procesado. Caso cerrado el 16 de septiembre de 2024.

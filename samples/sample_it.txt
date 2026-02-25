@@ -1,0 +1,29 @@
+Ticket Assistenza Clienti #2024-0601
+
+Data: 15 settembre 2024
+Operatore: Marco Rossi
+
+Dati del cliente:
+  Nome: Giuseppe Bianchi
+  Email: giuseppe.bianchi@esempio.it
+  Telefono: +39 333 1234567
+  Indirizzo: Via Roma 42, 00185 Roma RM
+  Data di nascita: 22/07/1975
+  Codice Fiscale: BNCGPP75L22H501X
+  Numero di passaporto: YA1234567
+
+Descrizione del problema:
+Giuseppe Bianchi ha chiamato per segnalare un addebito non autorizzato di EUR 189,50
+sulla sua carta di credito con numero 5412 7534 0000 1234. Il cliente ha fornito i dati
+del suo conto bancario (UniCredit, IBAN: IT60X0542811101000000123456) per il rimborso.
+
+L'operatore Marco Rossi ha verificato l'identita tramite il numero di telefono
++39 333 1234567 e l'email giuseppe.bianchi@esempio.it. Il cliente ha menzionato anche
+la moglie Anna Verdi (anna.verdi@posta.it, +39 347 9876543).
+
+Log di sistema:
+  Nome utente: gbianchi
+  Password: Gius3pp3@Roma!
+  IP ultimo accesso: 10.0.1.100
+
+Risoluzione: Rimborso effettuato. Caso chiuso il 16 settembre 2024.

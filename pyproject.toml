@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pii-redactor"
+version = "2.1.0"
+requires-python = ">=3.10"
+dependencies = [
+    "boto3>=1.35.0",
+    "botocore>=1.35.0",
+    "langdetect>=1.0.9",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+pii-redactor = "pii_redactor.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
