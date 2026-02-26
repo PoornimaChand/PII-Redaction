@@ -1,0 +1,30 @@
+Klantenservice Ticket #2024-0501
+
+Datum: 15 september 2024
+Medewerker: Jan de Vries
+
+Klantgegevens:
+  Naam: Pieter van den Berg
+  E-mail: pieter.vandenberg@voorbeeld.nl
+  Telefoon: +31 6 12345678
+  Adres: Keizersgracht 123, 1015 CJ Amsterdam
+  Geboortedatum: 14-05-1988
+  BSN: 123456789
+
+Beschrijving van het probleem:
+Pieter van den Berg belde over een ongeautoriseerde afschrijving van EUR 349,99 op zijn
+creditcard eindigend op 4321. Zijn volledige kaartnummer is 4111 1111 1111 1111.
+
+Hij gaf ook zijn bankgegevens door (ING Bank, rekeningnummer: NL91ABNA0417164300,
+IBAN: NL91ABNA0417164300) voor de terugbetaling.
+
+Medewerker Jan de Vries heeft de identiteit bevestigd via telefoonnummer +31 6 12345678
+en e-mailadres pieter.vandenberg@voorbeeld.nl. De klant noemde ook zijn collega
+Sophie Jansen (sophie.jansen@bedrijf.nl, +31 6 98765432).
+
+Systeemlog:
+  Gebruikersnaam: pvandenberg
+  Wachtwoord: P13t3r@2024!
+  Laatste login IP: 172.16.0.42
+
+Oplossing: Terugbetaling verwerkt. Zaak afgesloten op 16 september 2024.
