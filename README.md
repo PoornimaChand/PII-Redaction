@@ -153,17 +153,19 @@ No language detection or routing needed — the model handles all 8 languages na
 ### Guardrails Engine (opt-in) — Right side of diagram
 
 ```
-Input → detect_language() → Route → apply_guardrail() (7 langs)  → _remap_tags() → Reassemble → Output
-                                     LLM converse()   (zh-TW only)
+Input → detect_language()/--language override → resolve_guardrail_config() + chunk_text() → Route
+  ├─ use_guardrails()==True  → apply_guardrail() batch (retry per chunk on batch failure) → _remap_tags() → Reassemble
+  └─ use_guardrails()==False → redact_with_bedrock()                                      → Reassemble
 ```
 
-1. **detect_language()** — Auto-detect language or use `--language` override.
-2. **Route by language** — `use_guardrails()` checks if the detected language is one of the 7 natively supported languages.
-3. **Detection** — Two parallel paths:
-   - **3a. apply_guardrail()** — For 7 supported languages. Multi-content batching sends all chunks in a single API call.
-   - **3b. LLM converse()** — For Chinese Traditional (zh-TW) and unknown languages. Uses Kimi K2 Thinking by default (configurable via `--model`).
-4. **_remap_tags()** — Converts Guardrails `{GUARDRAIL_TYPE}` placeholders to our `[TAG]` format.
-5. **Reassemble chunks** — Join redacted chunks back together.
+1. **detect_language() / `--language` override** — Detect dominant language (with script heuristics) or use explicit language from CLI.
+2. **resolve_guardrail_config() + chunk_text()** — Resolve Guardrail ID/version (env or name discovery) and split input into chunks.
+3. **Route by language** — `use_guardrails()` routes supported languages to Guardrails, and `zh-hant`/unsupported paths to LLM.
+4. **Execution paths**:
+   - **4a. apply_guardrail()** — Multi-content batching for Guardrails-supported languages; if batch fails and `--guardrails-error-mode=fallback-llm`, retries per chunk and falls back chunk-wise as needed.
+   - **4b. redact_with_bedrock()** — LLM path for `zh-hant` and Guardrails fallback scenarios.
+5. **_remap_tags() (Guardrails only)** — Converts Guardrails `{GUARDRAIL_TYPE}` placeholders to our `[TAG]` format.
+6. **Reassemble chunks** — Join redacted chunks back together.
 
 ### Error Handling
 
