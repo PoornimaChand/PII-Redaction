@@ -127,5 +127,6 @@ Country-specific: `[CHINESE_ID]`, `[KOREAN_RRN]`, `[CODICE_FISCALE]`, `[BSN]`, `
 - **GPT OSS engine**: default, span-based replacement with `ClassificationResult` structured output
 - **Guardrails engine**: opt-in, multi-content batching with per-chunk fallback on batch failure
 - **Diagrams**: `how-it-works.svg` + `how-it-works.excalidraw` — both show two-engine side-by-side architecture with config box at top, span-based replacement in GPT OSS lane
-- **Committed**: `1af2e29` on `main` (ahead of origin by 1 commit, not pushed)
+- **Committed & pushed**: `0005508` on `main` — up to date with `origin/main`
 - **No known issues** — all tests pass, SVG/Excalidraw validate cleanly
+- **Next steps**: No pending work. Ready for E2E testing against live Bedrock or next feature.
