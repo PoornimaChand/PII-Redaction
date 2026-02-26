@@ -3,6 +3,14 @@
 import importlib
 
 from pii_redactor.config import (
+    DEFAULT_ENGINE,
+    DEFAULT_GPT_OSS_ERROR_MODE,
+    DEFAULT_GPT_OSS_MATCH_MODE,
+    DEFAULT_GPT_OSS_MAX_TOKENS,
+    ENGINES,
+    GPT_OSS_MODEL_ID,
+    GPT_OSS_ERROR_MODES,
+    GPT_OSS_MATCH_MODES,
     GUARDRAILS_TAG_MAP,
     LANGUAGE_ALIASES,
     MODELS,
@@ -89,10 +97,9 @@ def test_guardrail_id_default():
 
 
 def test_guardrail_version_default():
-    """Default guardrail version is set when no env var present."""
+    """Default guardrail version is unset unless provided."""
     import pii_redactor.config as cfg
-    assert cfg.GUARDRAIL_VERSION is not None
-    assert len(cfg.GUARDRAIL_VERSION) > 0
+    assert cfg.GUARDRAIL_VERSION is None
 
 
 def test_guardrail_id_env_override(monkeypatch):
@@ -118,9 +125,35 @@ def test_guardrail_env_fallback_to_default(monkeypatch):
     import pii_redactor.config as cfg
     importlib.reload(cfg)
     assert cfg.GUARDRAIL_ID is None
-    assert cfg.GUARDRAIL_VERSION == "1"
+    assert cfg.GUARDRAIL_VERSION is None
 
 
 def test_age_tag_mapping_is_semantic():
     assert GUARDRAILS_TAG_MAP["{AGE}"] == "[AGE]"
     assert "[AGE]" in set(PII_REDACTION_MAP.values())
+
+
+def test_engines_tuple():
+    assert ENGINES == ("gpt-oss", "guardrails")
+
+
+def test_default_engine_is_gpt_oss():
+    assert DEFAULT_ENGINE == "gpt-oss"
+
+
+def test_gpt_oss_model_id():
+    assert GPT_OSS_MODEL_ID == "openai.gpt-oss-safeguard-20b"
+
+
+def test_gpt_oss_max_tokens_default():
+    assert DEFAULT_GPT_OSS_MAX_TOKENS == 4096
+
+
+def test_gpt_oss_error_modes():
+    assert GPT_OSS_ERROR_MODES == ("fail", "fallback-llm")
+    assert DEFAULT_GPT_OSS_ERROR_MODE == "fail"
+
+
+def test_gpt_oss_match_modes():
+    assert GPT_OSS_MATCH_MODES == ("span-only", "text-find")
+    assert DEFAULT_GPT_OSS_MATCH_MODE == "span-only"

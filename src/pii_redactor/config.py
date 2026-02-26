@@ -17,12 +17,25 @@ MODELS: dict[str, str] = {
 DEFAULT_MODEL = "kimi-k2-thinking"
 
 # ---------------------------------------------------------------------------
+# Engine selection
+# ---------------------------------------------------------------------------
+ENGINES = ("gpt-oss", "guardrails")
+DEFAULT_ENGINE = "gpt-oss"
+
+GPT_OSS_MODEL_ID = "openai.gpt-oss-safeguard-20b"
+DEFAULT_GPT_OSS_MAX_TOKENS = 4096
+GPT_OSS_ERROR_MODES = ("fail", "fallback-llm")
+DEFAULT_GPT_OSS_ERROR_MODE = "fail"
+GPT_OSS_MATCH_MODES = ("span-only", "text-find")
+DEFAULT_GPT_OSS_MATCH_MODE = "span-only"
+
+# ---------------------------------------------------------------------------
 # Guardrails configuration
 # ---------------------------------------------------------------------------
 DEFAULT_GUARDRAIL_NAME = "pii-redaction-multilingual"
 GUARDRAIL_NAME = os.environ.get("PII_GUARDRAIL_NAME", DEFAULT_GUARDRAIL_NAME)
 GUARDRAIL_ID = os.environ.get("PII_GUARDRAIL_ID")
-GUARDRAIL_VERSION = os.environ.get("PII_GUARDRAIL_VERSION", "1")
+GUARDRAIL_VERSION = os.environ.get("PII_GUARDRAIL_VERSION")
 
 # Public language codes accepted by CLI/API.
 SUPPORTED_LANGUAGE_CODES = frozenset({

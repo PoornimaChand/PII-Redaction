@@ -1,5 +1,29 @@
 # Changelog
 
+## [3.0.0] - 2026-02-25
+
+### Added
+- **GPT OSS Safeguard 20B engine** — New default engine that classifies PII via `openai.gpt-oss-safeguard-20b` (Converse API) with span-based replacement. Handles all 8 languages without Guardrails provisioning or language routing.
+- **Span-based replacement** (`--gpt-oss-match-mode span-only`, default) — Model returns character offsets (`start`/`end`), replacer validates spans against source text before replacing. `text-find` mode available as compatibility fallback.
+- **`ClassificationResult` dataclass** — Structured result from GPT OSS classification with status, entities, raw text, stop reason, and error message. Enables granular error handling (api_error, parse_error, truncated, empty_response).
+- **`--engine` CLI flag** — Select `gpt-oss` (default) or `guardrails`. Also configurable via `PII_ENGINE` env var.
+- **`--gpt-oss-error-mode`** — `fail` (default, fail-closed) or `fallback-llm`. Controls behavior when GPT OSS API/parse/truncation errors occur.
+- **`--gpt-oss-match-mode`** — `span-only` (default, validated offsets) or `text-find` (str.find compatibility).
+- **`--gpt-oss-max-tokens`** — Configurable max output tokens for GPT OSS responses (default: 4096).
+- **`types.py` module** — `PiiEntity` dataclass (with optional `start`/`end` spans), `ClassificationResult`, `GPT_OSS_TAG_MAP` for mapping GPT OSS entity types to `[TAG]` format.
+- **`replacer.py` module** — `replace_entities_by_span()` for validated span replacement + `replace_entities()` for text-find fallback. Both with overlap deduplication and right-to-left replacement.
+- **`gpt_oss.py` module** — `classify_pii()` returns `ClassificationResult`, `redact_with_gpt_oss()` with Converse API, JSON parsing with multiple fallback strategies, and retry logic.
+- **Multi-content batching for Guardrails** — `redact_batch_with_guardrails()` sends all chunks in a single `apply_guardrail()` call. Batch failures retry per-chunk before falling back to LLM.
+- **boto3 client reuse** — Single `bedrock-runtime` client created per `process_file()` call, passed to engine functions.
+- **GPT OSS audit logging** — `--verbose` shows entities_returned, entities_valid, entities_dropped_invalid_span, chunks_fallback_llm per run.
+- **84 new tests** — `test_types.py`, `test_replacer.py`, `test_gpt_oss.py`, plus updated processor tests for both engines. Total: 153 tests.
+
+### Changed
+- **Default engine changed to GPT OSS** — Simpler out-of-box experience (no Guardrails provisioning required). Users can opt into `--engine guardrails` for 5x cost savings at high volume.
+- **`guardrails.py` accepts client parameter** — `redact_with_guardrails()` now accepts an optional `client` param for client reuse (backward compatible).
+- **`GUARDRAIL_VERSION` defaults to `None`** — Resolves to `"DRAFT"` at runtime instead of hardcoded `"1"`. Discovery uses the version from the API response.
+- **Processor refactored for two-engine routing** — `process_file()` now accepts `engine` parameter and routes accordingly. Guardrails path uses batch API with per-chunk fallback on failure.
+
 ## [Unreleased] - 2026-02-25
 
 ### Added

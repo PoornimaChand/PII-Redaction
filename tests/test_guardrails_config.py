@@ -31,6 +31,13 @@ def test_resolve_guardrail_config_uses_explicit_id():
     ) == ("gr-explicit", "2")
 
 
+def test_resolve_guardrail_config_uses_draft_when_explicit_version_missing():
+    assert resolve_guardrail_config(
+        guardrail_id="gr-explicit",
+        guardrail_version=None,
+    ) == ("gr-explicit", "DRAFT")
+
+
 def test_resolve_guardrail_config_requires_id_without_discovery():
     with pytest.raises(RuntimeError, match="Guardrail ID is not configured"):
         resolve_guardrail_config(
@@ -58,7 +65,7 @@ def test_resolve_guardrail_config_discovers_by_name(monkeypatch: pytest.MonkeyPa
         guardrail_id=None,
         discover_by_name=True,
         guardrail_name="pii-redaction-multilingual",
-    ) == ("gr-found", "1")
+    ) == ("gr-found", "3")
 
 
 def test_resolve_guardrail_config_discovery_not_found(monkeypatch: pytest.MonkeyPatch):

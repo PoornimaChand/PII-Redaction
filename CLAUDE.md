@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-CLI tool that redacts Personally Identifiable Information (PII) from text files in 8 languages. Uses Amazon Bedrock Guardrails as the primary PII detection engine (fast, deterministic) with LLM fallback for Chinese (Traditional).
+CLI tool that redacts Personally Identifiable Information (PII) from text files in 8 languages. Two-engine architecture: **GPT OSS Safeguard 20B** (default, classify → local replace) and **AWS Bedrock Guardrails** (opt-in, cheapest per-character).
 
 **Target languages**: English, Chinese (Simplified), Chinese (Traditional), Dutch, Italian, Korean, Portuguese (Brazil), Spanish.
 
@@ -10,7 +10,7 @@ CLI tool that redacts Personally Identifiable Information (PII) from text files 
 
 - **Python 3.10+** (uses `X | Y` union type syntax)
 - **boto3/botocore** >= 1.35.0 — Bedrock Converse API + Guardrails ApplyGuardrail API
-- **langdetect** >= 1.0.9 — language auto-detection
+- **langdetect** >= 1.0.9 — language auto-detection (guardrails engine only)
 - **pytest** — test framework
 
 ## Running
@@ -18,9 +18,13 @@ CLI tool that redacts Personally Identifiable Information (PII) from text files 
 ```bash
 source ../.venv/bin/activate
 
+# GPT OSS engine (default) — just works with AWS creds
 pii-redactor sample_input.txt
 pii-redactor sample_input.txt -o redacted.txt --verbose
-pii-redactor samples/sample_es.txt --language es
+
+# Guardrails engine — requires guardrail provisioning
+pii-redactor sample_input.txt --engine guardrails --discover-guardrail-by-name
+
 pytest tests/ -v
 ```
 
@@ -28,32 +32,62 @@ Requires AWS credentials configured (env vars, `~/.aws/credentials`, or IAM role
 
 ## Architecture
 
-Src layout (`src/pii_redactor/`) with `pii-redactor` CLI entry point.
+Src layout (`src/pii_redactor/`) with `pii-redactor` CLI entry point. Two self-contained engines, config-selected via `--engine`.
 
 ```
 src/pii_redactor/
-  config.py       — PII_REDACTION_MAP, MODELS, GUARDRAILS_TAG_MAP, Guardrail ID
+  config.py       — ENGINES, MODELS, PII maps, GUARDRAILS_TAG_MAP, GPT_OSS_MODEL_ID, error/match modes
+  types.py        — PiiEntity(pii_type, matched_text, start, end), ClassificationResult, GPT_OSS_TAG_MAP
+  replacer.py     — replace_entities_by_span() (default) + replace_entities() (text-find fallback)
+  gpt_oss.py      — classify_pii() → ClassificationResult, redact_with_gpt_oss() — GPT OSS engine
   language.py     — detect_language(), use_guardrails(), normalize_language()
   chunking.py     — chunk_text() — paragraph-boundary splitting
-  guardrails.py   — redact_with_guardrails() — Bedrock Guardrails ApplyGuardrail API
-  llm.py          — redact_with_bedrock() — Bedrock Converse API (LLM fallback)
-  processor.py    — process_file() — orchestration: detect → route → chunk → redact
-  cli.py          — main() — argparse CLI entry point
+  guardrails.py   — redact_with_guardrails(), redact_batch_with_guardrails()
+  llm.py          — redact_with_bedrock() — Bedrock Converse API (guardrails LLM fallback)
+  processor.py    — process_file() — engine routing, client reuse, orchestration
+  cli.py          — main() — argparse CLI entry point with --engine flag
 ```
+
+### GPT OSS Engine (default)
+
+```
+Input → chunk_text() → GPT OSS Safeguard 20B (Converse API) → ClassificationResult → replacer.py → Output
+```
+
+- Handles ALL 8 languages with a single model — no language routing needed
+- No Guardrails setup required — just AWS credentials with Bedrock access
+- Model returns `{"entities": [{"type": "NAME", "text": "John", "start": 6, "end": 10}]}`
+- Default `span-only` mode: validates offsets against source text, replaces only verified spans
+- `text-find` mode: `str.find()` fallback for compatibility (finds all occurrences)
+- `classify_pii()` returns `ClassificationResult` with status (ok/no_pii/truncated/parse_error/api_error/empty_response)
+- `--gpt-oss-error-mode fail` (default): fail-closed, aborts on any error
+- `--gpt-oss-error-mode fallback-llm`: re-processes failed chunks through LLM engine
+
+### Guardrails Engine (opt-in)
+
+```
+Input → detect_language() → Guardrails (7 langs) / Kimi LLM (zh-TW) → tag remap → Output
+```
+
+- Requires guardrail provisioning (`setup_guardrail.py` + `PII_GUARDRAIL_ID`)
+- Language routing: Guardrails for 7 supported languages, Kimi/configurable LLM for zh-TW
+- Multi-content batching: sends all chunks in one `apply_guardrail()` call
 
 ## Key Patterns — Follow These
 
 1. **Data-driven PII config**: All PII types defined in `PII_REDACTION_MAP` in `config.py`. Never hardcode PII categories elsewhere.
 
-2. **Guardrails tag mapping**: `GUARDRAILS_TAG_MAP` in `config.py` maps Guardrails `{TYPE}` placeholders to our `[TAG]` format. Add new mappings here when Guardrails adds PII types.
+2. **Tag mapping**: `GUARDRAILS_TAG_MAP` in `config.py` maps Guardrails `{TYPE}` → `[TAG]`. `GPT_OSS_TAG_MAP` in `types.py` maps GPT OSS type names → `[TAG]`.
 
-3. **Dual-engine routing**: `use_guardrails()` in `language.py` decides the engine. Guardrails for supported languages, LLM for zh-TW and unknown languages.
+3. **Two-engine routing**: `--engine` flag selects GPT OSS (default) or Guardrails. Within the Guardrails engine, `use_guardrails()` in `language.py` routes by language.
 
-4. **Retry with exponential backoff**: Both engines retry transient errors 3 times (1s/2s/4s). Botocore internal retry disabled (`max_attempts: 0`).
+4. **Retry with exponential backoff**: All engines retry transient errors 3 times (1s/2s/4s). Botocore internal retry disabled (`max_attempts: 0`).
 
 5. **Chunk-then-reassemble**: Large texts split by `chunk_text()` on `\n\n` boundaries, processed per-chunk, joined back.
 
 6. **Structured logging**: Use `logging` module, never `print()` for status.
+
+7. **Client reuse**: Single boto3 `bedrock-runtime` client created in `processor.py`, passed to engine functions.
 
 ## Conventions
 
@@ -64,10 +98,10 @@ src/pii_redactor/
 - CLI flags follow GNU conventions
 - Tests in `tests/` using pytest
 
-## Guardrail Configuration
+## Guardrail Configuration (guardrails engine only)
 
-- **Guardrail ID**: Configurable via `PII_GUARDRAIL_ID` env var (default: `gep9e0nbn3yl`)
-- **Version**: Configurable via `PII_GUARDRAIL_VERSION` env var (default: `1`)
+- **Guardrail ID**: Configurable via `PII_GUARDRAIL_ID` env var
+- **Version**: Configurable via `PII_GUARDRAIL_VERSION` env var (default: `None` → resolves to `DRAFT`)
 - **Setup script**: `setup_guardrail.py` — provisions guardrail in any AWS account/region
 - **Region**: `us-east-1`
 - **PII types**: 31 built-in + 6 custom regex (Chinese ID, Korean RRN, Codice Fiscale, BSN, CPF, DNI)
@@ -85,3 +119,13 @@ Country-specific: `[CHINESE_ID]`, `[KOREAN_RRN]`, `[CODICE_FISCALE]`, `[BSN]`, `
 - Do not use botocore's built-in retry (we manage retries at application level)
 - Do not use `print()` for status output — use `logger.info()` / `logger.debug()`
 - Do not add dependencies beyond boto3, langdetect, and pytest
+
+## Current State (v3.0.0, 2026-02-25)
+
+- **Version**: 3.0.0 — two-engine architecture complete and tested
+- **Tests**: 153 passing (`pytest tests/ -v`)
+- **GPT OSS engine**: default, span-based replacement with `ClassificationResult` structured output
+- **Guardrails engine**: opt-in, multi-content batching with per-chunk fallback on batch failure
+- **Diagrams**: `how-it-works.svg` + `how-it-works.excalidraw` — both show two-engine side-by-side architecture with config box at top, span-based replacement in GPT OSS lane
+- **All changes uncommitted** — 14 modified + 8 new files ready for commit
+- **No known issues** — all tests pass, SVG/Excalidraw validate cleanly
