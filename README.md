@@ -22,9 +22,11 @@ Redacts Personally Identifiable Information (PII) from text files in **8 languag
 
 ## Setup
 
-```bash
-pip install -e .            # editable install (src layout)
-pip install -e '.[dev]'     # include pytest
+```bash\
+python3 -m venv path/to/venv
+source path/to/venv/bin/activate
+pip install -e . 
+pip install -e '.[dev]' 
 ```
 
 Configure AWS credentials (one of):
