@@ -4,10 +4,18 @@ from __future__ import annotations
 
 import argparse
 import logging
+import os
 from pathlib import Path
 
 from .config import (
+    DEFAULT_ENGINE,
+    DEFAULT_GPT_OSS_ERROR_MODE,
+    DEFAULT_GPT_OSS_MATCH_MODE,
+    DEFAULT_GPT_OSS_MAX_TOKENS,
     DEFAULT_MODEL,
+    ENGINES,
+    GPT_OSS_ERROR_MODES,
+    GPT_OSS_MATCH_MODES,
     GUARDRAIL_NAME,
     GUARDRAILS_ERROR_MODES,
     MODELS,
@@ -30,20 +38,21 @@ def _parse_language(value: str) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Redact PII from a text file using AWS Bedrock Guardrails (primary) or LLM (fallback).",
+        description="Redact PII from a text file using GPT OSS Safeguard (default) or AWS Bedrock Guardrails.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
-Supported languages:
-  English, Chinese (Simplified), Chinese (Traditional), Dutch,
-  Italian, Korean, Portuguese (Brazil), Spanish.
+Engines:
+  gpt-oss      GPT OSS Safeguard 20B — classify + local replace (default).
+               Works for all 8 languages. Requires only AWS credentials.
+  guardrails   AWS Bedrock Guardrails — fast, deterministic, cheapest per-char.
+               Requires guardrail provisioning (setup_guardrail.py).
 
 Examples:
-  python pii_redactor.py sample_input.txt
-  python pii_redactor.py sample_input.txt -o redacted.txt --verbose
-  python pii_redactor.py samples/sample_zh_cn.txt --language zh-hans
-  python pii_redactor.py samples/sample_zh_tw.txt --language zh-hant
-  python pii_redactor.py samples/sample_pt_br.txt --language pt-br
-  python pii_redactor.py samples/sample_es.txt -o redacted_es.txt
+  pii-redactor sample_input.txt
+  pii-redactor sample_input.txt --engine gpt-oss -o redacted.txt --verbose
+  pii-redactor sample_input.txt --engine guardrails --discover-guardrail-by-name
+  pii-redactor samples/sample_zh_tw.txt --language zh-hant
+  pii-redactor samples/sample_es.txt -o redacted_es.txt
         """,
     )
     parser.add_argument("input_file", help="Path to the input file containing PII")
@@ -52,10 +61,17 @@ Examples:
         help="Path to save the redacted output (default: print to stdout)",
     )
     parser.add_argument(
+        "--engine",
+        choices=list(ENGINES),
+        default=os.environ.get("PII_ENGINE", DEFAULT_ENGINE),
+        help=f"PII redaction engine (default: {DEFAULT_ENGINE}). "
+             "Also configurable via PII_ENGINE env var.",
+    )
+    parser.add_argument(
         "--model",
         choices=list(MODELS.keys()),
         default=DEFAULT_MODEL,
-        help=f"Model to use for LLM fallback (default: {DEFAULT_MODEL})",
+        help=f"Model for LLM fallback in guardrails engine (default: {DEFAULT_MODEL})",
     )
     parser.add_argument(
         "--region",
@@ -66,7 +82,27 @@ Examples:
         "--max-tokens",
         type=int,
         default=16384,
-        help="Maximum output tokens per LLM API call (default: 16384)",
+        help="Maximum output tokens per LLM API call (guardrails fallback only, default: 16384)",
+    )
+    parser.add_argument(
+        "--gpt-oss-max-tokens",
+        type=int,
+        default=DEFAULT_GPT_OSS_MAX_TOKENS,
+        help=f"Maximum output tokens for GPT OSS responses (default: {DEFAULT_GPT_OSS_MAX_TOKENS})",
+    )
+    parser.add_argument(
+        "--gpt-oss-error-mode",
+        choices=list(GPT_OSS_ERROR_MODES),
+        default=DEFAULT_GPT_OSS_ERROR_MODE,
+        help=f"Behavior when GPT OSS fails (default: {DEFAULT_GPT_OSS_ERROR_MODE}). "
+             "Use 'fail' for strict fail-closed mode or 'fallback-llm' for continuity.",
+    )
+    parser.add_argument(
+        "--gpt-oss-match-mode",
+        choices=list(GPT_OSS_MATCH_MODES),
+        default=DEFAULT_GPT_OSS_MATCH_MODE,
+        help=f"GPT OSS replacement strategy (default: {DEFAULT_GPT_OSS_MATCH_MODE}). "
+             "'span-only' enforces validated offsets; 'text-find' is compatibility mode.",
     )
     parser.add_argument(
         "--chunk-size",
@@ -91,18 +127,20 @@ Examples:
         "--guardrails-error-mode",
         choices=sorted(GUARDRAILS_ERROR_MODES),
         default="fallback-llm",
-        help="Behavior when Guardrails fails (default: fallback-llm).",
+        help="Behavior when Guardrails fails (default: fallback-llm). "
+             "Only applies to the guardrails engine.",
     )
     parser.add_argument(
         "--discover-guardrail-by-name",
         action="store_true",
         help="Discover guardrail ID at runtime using guardrail name. "
-             "Use this when PII_GUARDRAIL_ID is not set.",
+             "Only applies to the guardrails engine.",
     )
     parser.add_argument(
         "--guardrail-name",
         default=GUARDRAIL_NAME,
-        help=f"Guardrail name for discovery (default: {GUARDRAIL_NAME}).",
+        help=f"Guardrail name for discovery (default: {GUARDRAIL_NAME}). "
+             "Only applies to the guardrails engine.",
     )
     parser.add_argument(
         "--verbose", "-v",
@@ -131,8 +169,12 @@ Examples:
             chunk_size=args.chunk_size,
             language=args.language,
             guardrails_error_mode=args.guardrails_error_mode,
+            gpt_oss_error_mode=args.gpt_oss_error_mode,
+            gpt_oss_max_tokens=args.gpt_oss_max_tokens,
+            gpt_oss_match_mode=args.gpt_oss_match_mode,
             discover_guardrail_by_name=args.discover_guardrail_by_name,
             guardrail_name=args.guardrail_name,
+            engine=args.engine,
         )
     except RuntimeError as e:
         logger.error("%s", e)

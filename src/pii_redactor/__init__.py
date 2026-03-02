@@ -1,3 +1,3 @@
-"""PII Redaction Tool — multilingual PII redaction via Bedrock Guardrails + LLM fallback."""
+"""PII Redaction Tool — multilingual redaction via GPT OSS or Guardrails."""
 
-__version__ = "2.1.0"
+__version__ = "3.0.0"
