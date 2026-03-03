@@ -155,7 +155,7 @@ class TestRedactWithGptOss:
         )
         client = _FakeBedrockClient([{"text": payload}])
         with pytest.raises(RuntimeError, match="no valid spans"):
-            redact_with_gpt_oss("Alice here", client=client)
+            redact_with_gpt_oss("Alice here", client=client, match_mode="span-only")
 
     def test_text_find_mode_preserves_compatibility(self):
         payload = _json_entities_payload({"type": "NAME", "text": "Alice"})

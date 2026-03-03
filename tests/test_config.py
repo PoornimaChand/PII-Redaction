@@ -146,7 +146,7 @@ def test_gpt_oss_model_id():
 
 
 def test_gpt_oss_max_tokens_default():
-    assert DEFAULT_GPT_OSS_MAX_TOKENS == 4096
+    assert DEFAULT_GPT_OSS_MAX_TOKENS == 8192
 
 
 def test_gpt_oss_error_modes():
@@ -156,4 +156,4 @@ def test_gpt_oss_error_modes():
 
 def test_gpt_oss_match_modes():
     assert GPT_OSS_MATCH_MODES == ("span-only", "text-find")
-    assert DEFAULT_GPT_OSS_MATCH_MODE == "span-only"
+    assert DEFAULT_GPT_OSS_MATCH_MODE == "text-find"
