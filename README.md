@@ -3,7 +3,7 @@
 Redacts Personally Identifiable Information (PII) from text files in **8 languages** using a two-engine architecture:
 
 - **GPT OSS Safeguard 20B** (default) — classify PII + local replace. Just works with AWS credentials.
-- **AWS Bedrock Guardrails** (opt-in) — fast, deterministic, cheapest per-character at high volume.
+- **AWS Bedrock Guardrails** (opt-in) — fast, deterministic.
 
 ## Supported Languages
 
@@ -82,7 +82,7 @@ pii-redactor sample_input.txt --gpt-oss-error-mode fail
 pii-redactor sample_input.txt --gpt-oss-error-mode fallback-llm --model claude-haiku
 pii-redactor sample_input.txt --gpt-oss-match-mode text-find
 
-# Guardrails engine — cheapest at high volume
+# Guardrails engine
 pii-redactor sample_input.txt --engine guardrails
 pii-redactor sample_input.txt --engine guardrails --discover-guardrail-by-name
 
@@ -133,7 +133,6 @@ The diagram below shows both engine pipelines side by side. The engine is select
 |---------|-------------------|---------------------|
 | Setup | Just AWS credentials | Provision guardrail + set env vars |
 | Languages | All 8, no routing | 7 native + LLM fallback for zh-TW |
-| Cost (1B chars/mo) | ~$515 | ~$100 |
 | Latency per 1K chars | 3-7s | 0.4s |
 | Architecture | Classify → local replace | API does detection + replacement |
 
@@ -188,7 +187,7 @@ For the Guardrails engine:
 | `kimi-k2-thinking` (default) | `moonshot.kimi-k2-thinking` | 1T-param MoE reasoning model |
 | `kimi-k2.5` | `moonshotai.kimi-k2.5` | Newer, supports image input |
 | `claude-sonnet` | `us.anthropic.claude-sonnet-4-6-v1` | Strong multilingual + CJK support |
-| `claude-haiku` | `us.anthropic.claude-haiku-4-5-20251001-v1:0` | Fast, cost-effective |
+| `claude-haiku` | `us.anthropic.claude-haiku-4-5-20251001-v1:0` | Fast |
 
 ## PII Types Detected
 
