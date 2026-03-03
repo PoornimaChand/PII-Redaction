@@ -23,11 +23,11 @@ ENGINES = ("gpt-oss", "guardrails")
 DEFAULT_ENGINE = "gpt-oss"
 
 GPT_OSS_MODEL_ID = "openai.gpt-oss-safeguard-20b"
-DEFAULT_GPT_OSS_MAX_TOKENS = 4096
+DEFAULT_GPT_OSS_MAX_TOKENS = 8192
 GPT_OSS_ERROR_MODES = ("fail", "fallback-llm")
 DEFAULT_GPT_OSS_ERROR_MODE = "fail"
 GPT_OSS_MATCH_MODES = ("span-only", "text-find")
-DEFAULT_GPT_OSS_MATCH_MODE = "span-only"
+DEFAULT_GPT_OSS_MATCH_MODE = "text-find"
 
 # ---------------------------------------------------------------------------
 # Guardrails configuration

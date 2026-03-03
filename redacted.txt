@@ -8,12 +8,12 @@ Customer Information:
   Email: [EMAIL]
   Phone: [PHONE]
   Address: [ADDRESS]
-  Date of Birth: 04/12/1985
+  Date of Birth: [DOB]
   SSN: [SSN]
 
 Issue Summary:
 [NAME] contacted us regarding an unauthorized charge of $249.99 on his Visa card ending
-in [CREDIT_CARD]. His full card number on file is [CREDIT_CARD], expiry [CREDIT_CARD], CVV [CREDIT_CARD].
+in 4321. His full card number on file is [CREDIT_CARD], expiry 09/26, CVV 372.
 
 He mentioned his bank account (Routing: [BANK_ACCOUNT], Account: [BANK_ACCOUNT]) was also
 involved in a recent transaction dispute.
@@ -21,15 +21,15 @@ involved in a recent transaction dispute.
 During the call, [NAME] provided his driver's license number: [DRIVERS_LICENSE], and
 his passport number: [PASSPORT], for identity verification.
 
-Notes from agent [NAME]:
-"Spoke with [NAME] at [PHONE] and verified via his DOB 04/12/1985. He is reachable
+Notes from agent Sarah:
+"Spoke with [NAME] at [PHONE] and verified via his DOB [DOB]. He is reachable
 at [EMAIL]. He mentioned his colleague [NAME] ([EMAIL],
 [PHONE]) also experienced the same issue."
 
 System log entry:
-  User: [CREDENTIAL]
-  Password: [CREDENTIAL]!
+  User: jdoe85
+  Password: [CREDENTIAL]
   Last login IP: [IP_ADDRESS]
-  Session token: [CREDENTIAL]
+  Session token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9
 
 Resolution: Refund issued. Case closed on March 16, 2024.
